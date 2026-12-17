@@ -221,7 +221,7 @@ def pagina(con, data, profilo):
              f'serve a tarare le parole chiave.</p><ol>{fondo}</ol></section>') if fuori else ""
 
     return f"""<!doctype html>
-<html lang="it">
+<html lang="it" data-segreteria="{escape(profilo.get('segreteria', ''))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -330,6 +330,9 @@ h3 { overflow-wrap: break-word; }
 .giudizio button { font: 600 12px/1 "Source Serif 4", serif; letter-spacing: .06em; text-transform: uppercase;
   background: none; color: var(--inchiostro); border: 1px solid var(--filetto); padding: 7px 10px; cursor: pointer; }
 .giudizio button[aria-pressed="true"] { background: var(--inchiostro); color: var(--carta); }
+.giudizio a { font: 600 12px/1 "Source Serif 4", serif; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--inchiostro); border: 1px solid var(--filetto); padding: 7px 10px; text-decoration: none; }
+.fondo .giudizio a { padding: 4px 8px; font-size: 11px; }
 .statico .giudizio { display: none; }
 
 .fondo .nota { margin: 0 0 10px; font-style: italic; color: var(--grigio); font-size: 15px; }
@@ -436,6 +439,21 @@ document.addEventListener("click", async (ev) => {
     body: JSON.stringify({ id: box.dataset.id, g }) });
   if (r.ok) box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.g === g)));
 });
+
+// «da fare»: con `segreteria` nel profilo, ogni voce si manda alla segreteria (titolo, e il link nelle note).
+// ":8790" = stesso computer da cui si legge il giornale, quella porta: vale sia in casa sia da fuori (VPN).
+const seg = radice.dataset.segreteria;
+if (seg) {
+  const base = seg.startsWith(":") ? `${location.protocol}//${location.hostname}${seg}` : seg.replace(/[/]$/, "");
+  document.querySelectorAll(".giudizio").forEach((box) => {
+    const link = box.parentElement.querySelector("a");
+    if (!link) return;
+    const a = document.createElement("a");
+    a.href = `${base}/nuova?frase=${encodeURIComponent(link.textContent.trim().slice(0, 200))}&note=${encodeURIComponent(link.href)}`;
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = "+ da fare";
+    box.append(a);
+  });
+}
 
 // ── i fogli A4 ──
 // Due fogli a misura fissa, costruiti qui. Si misura ogni articolo (una volta), poi lo si dispone a mano nelle

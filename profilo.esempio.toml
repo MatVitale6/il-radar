@@ -17,6 +17,9 @@ software), le notizie istituzionali che le riguardano (leggi e limiti sull'AI, d
 qualche sport e i videogiochi. Riscrivila per te: per ora è solo un promemoria, non la legge nessun modello.
 """
 
+# segreteria = ":8790"   # facoltativo: aggiunge «+ da fare» a ogni voce, verso la /nuova di una segreteria
+                        # (":porta" = stesso computer del giornale, oppure un indirizzo intero http://...)
+
 [giornale]
 fondo = 15        # quanti "rimasti fuori" mostrare in fondo, per i tuoi giudizi
 
